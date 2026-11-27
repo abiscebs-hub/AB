@@ -12,10 +12,11 @@
   Email programs ignore most website styling, so this file uses simple tables and
   inline styles on purpose. It mirrors the sections of the website issue page.
 */
-(() => {
+(async () => {
   const W = window.WixSite;
   const root = document.querySelector('[data-email-tool]');
   if (!root) return;
+  await W?.settingsReady;
   const { esc, field, imageUrl } = W || {};
   const { chapterEmail: CONTACT, chapterLinkedIn, iscebsWebcasts } = W?.settings.PUBLIC_SETTINGS || {};
   // Absolute links back to this website, wherever it is hosted.
@@ -157,6 +158,15 @@
         ${h2side(esc(f('presidentHeading') || `A welcome from ${pres.first}`))}
         <p style="margin:0;font-family:${SANS};font-size:14px;line-height:22px;color:${C.muted};">${esc(pres.name)}${f('presidentRole') ? `<br>${text(f('presidentRole'))}` : ''}</p>`)}
       ${presMessage}`));
+
+    // Use the same optional article and empty-rich-text rules as the website.
+    const articleHeadingHtml = emailRich(f('articleHeading'));
+    const articleBodyHtml = emailRich(f('articleBody'));
+    const articleHeading = new DOMParser().parseFromString(articleHeadingHtml, 'text/html').body.textContent.replace(/\s+/g, ' ').trim();
+    const hasArticleBody = new DOMParser().parseFromString(articleBodyHtml, 'text/html').body.textContent.trim();
+    if (articleHeading || hasArticleBody) parts.push(section(`
+      ${articleHeading ? h2(esc(articleHeading)) : ''}
+      ${hasArticleBody ? articleBodyHtml : ''}`));
 
     // Celebrations
     const cards = [

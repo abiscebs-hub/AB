@@ -15,11 +15,12 @@
 
   Pages: newsletter.html (latest issue + archive) and newsletter-issue.html (one issue).
 */
-(() => {
+(async () => {
   const W = window.WixSite;
   const issueRoot = document.querySelector('[data-issue-root]');
   const archiveRoot = document.querySelector('[data-newsletter-archive]');
   if (!issueRoot && !archiveRoot) return;
+  await W?.settingsReady;
   const { esc, field, imageUrl, safeLink, settings } = W || {};
   const params = new URLSearchParams(location.search);
   const preview = params.get('preview') === '1';
@@ -154,6 +155,19 @@
         <h2>${esc(f('presidentHeading') || `A welcome from ${pres.first}`)}</h2>
         <p class="issue-byline">${esc(pres.name)}${f('presidentRole') ? `<br>${text(f('presidentRole'))}` : ''}</p>
       </div><div class="prose">${presMessage}</div></section>`);
+    }
+
+    // Optional article. Wix rich-text fields may contain empty paragraph markup.
+    const articleHeadingHtml = rich(f('articleHeading'));
+    const articleBodyHtml = rich(f('articleBody'));
+    const articleHeading = new DOMParser().parseFromString(articleHeadingHtml, 'text/html').body.textContent.replace(/\s+/g, ' ').trim();
+    const hasArticleBody = new DOMParser().parseFromString(articleBodyHtml, 'text/html').body.textContent.trim();
+    if (articleHeading || hasArticleBody) {
+      contents.push(['article', articleHeading || 'Chapter update']);
+      sections.push(`<section id="article" class="issue-section">
+        ${articleHeading ? `<h2>${esc(articleHeading)}</h2>` : ''}
+        ${hasArticleBody ? `<div class="prose">${articleBodyHtml}</div>` : ''}
+      </section>`);
     }
 
     // Celebrations
