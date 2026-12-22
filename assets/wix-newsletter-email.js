@@ -79,8 +79,14 @@
           [...child.attributes].forEach(a => { if (!(child.tagName === 'A' && a.name === 'href')) child.removeAttribute(a.name); });
           if (child.tagName === 'A') {
             const href = child.getAttribute('href') || '';
+            if (/^mailto:/i.test(href)) {
+              const address = href.slice(7).split('?')[0];
+              const label = child.textContent.trim();
+              child.replaceWith(doc.createTextNode(label && !label.includes(address) ? `${label} (${address})` : (label || address)));
+              return;
+            }
             if (/^[a-z0-9-]+\.html/i.test(href)) child.setAttribute('href', abs(href));
-            else if (!/^(https:|mailto:)/i.test(href)) child.removeAttribute('href');
+            else if (!/^https:/i.test(href)) child.removeAttribute('href');
           }
           if (STYLES[child.tagName]) child.setAttribute('style', STYLES[child.tagName]);
           clean(child);
@@ -130,8 +136,6 @@
   const h2 = t => `<h2 style="margin:0 0 16px;font-family:${SERIF};font-size:28px;line-height:34px;font-weight:600;color:${C.head};">${t}</h2>`;
   const lead = t => `<p style="margin:0 0 20px;font-family:${SANS};font-size:17px;line-height:26px;color:${C.muted};">${t}</p>`;
   const textLink = (label, href) => `<a href="${esc(href)}" style="font-family:${SANS};font-size:15px;font-weight:bold;color:${C.ink};text-decoration:underline;text-decoration-color:${C.orange};">${esc(label)} &#8599;</a>`;
-  const button = (label, href) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${C.orange}" style="background:${C.orange};">
-    <a href="${esc(href)}" style="display:inline-block;padding:15px 26px;font-family:${SANS};font-size:15px;font-weight:bold;color:${C.ink};text-decoration:none;">${esc(label)} &#8599;</a></td></tr></table>`;
   const section = (inner, bg = '#ffffff') => `<tr><td bgcolor="${bg}" style="background:${bg};padding:34px 26px 28px;border-top:1px solid ${C.line};">${inner}</td></tr>`;
 
   // Photo on the left, intro (label, heading, name) on the right; text below runs full width.
@@ -183,7 +187,7 @@
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${C.sage}" style="background:${C.sage};padding:20px;">
         <h3 style="margin:0 0 10px;font-family:${SANS};font-size:18px;line-height:24px;color:${C.ink};">Have a milestone to share?</h3>
         <p style="${P_STYLE}">Tell us your name, the exam or designation you completed and when you completed it. Include a photo if you’d like one featured, and let us know we have permission to publish your details.</p>
-        ${textLink('Share your achievement', `mailto:${CONTACT}?subject=Newsletter%20exam%20achievement`)}</td></tr></table>`));
+        <p style="margin:0;font-family:${SANS};font-size:15px;line-height:22px;color:${C.ink};">Share your achievement by emailing <b>${esc(CONTACT)}</b>.</p></td></tr></table>`));
 
     // Education ahead (live events from Wix Events)
     const events = upcoming.map((e, idx) => {
@@ -204,7 +208,7 @@
       ${h2(esc(f('educationHeading') || 'What’s on the horizon?'))}
       ${f('educationIntro') ? lead(text(f('educationIntro'))) : ''}
       ${events || lead(`New education sessions will be announced soon. Watch our <a href="${abs('events.html')}" style="${STYLES.A}">Events page</a>.`)}
-      <p style="${P_STYLE}margin-top:16px;">Have a topic or speaker in mind? Email <a href="mailto:${CONTACT}" style="${STYLES.A}">${CONTACT}</a>. See every upcoming session on our <a href="${abs('events.html')}" style="${STYLES.A}">Events page</a>.</p>`));
+      <p style="${P_STYLE}margin-top:16px;">Have a topic or speaker in mind? Email <b>${esc(CONTACT)}</b>. See every upcoming session on our <a href="${abs('events.html')}" style="${STYLES.A}">Events page</a>.</p>`));
 
     // Member spotlight
     const spot = person(issue, 'spotlight');
@@ -237,7 +241,7 @@
     parts.push(section(`
       ${eyebrow('Help shape the next issue')}${h2('This is your chapter.')}
       <p style="${P_STYLE}">A member achievement, a useful idea or someone we should spotlight—we’d like to hear it.</p>
-      ${button('Send us a story', `mailto:${CONTACT}?subject=Alberta%20Chapter%20Newsletter`)}`));
+      <p style="margin:0;font-family:${SANS};font-size:16px;line-height:26px;color:${C.ink};">Send us a story at <b>${esc(CONTACT)}</b>.</p>`));
 
     const preheader = f('summary') || f('heroText') || '';
     const meta = [when.toUpperCase(), issueNo(issue.number).toUpperCase()].filter(Boolean).join(' &nbsp;·&nbsp; ');
@@ -266,7 +270,7 @@
   <tr><td bgcolor="${C.navy}" style="background:${C.navy};padding:28px 26px;font-family:${SANS};font-size:12px;line-height:20px;color:#E6EFF8;" class="email-pad">
     <p style="margin:0 0 10px;font-family:${SERIF};font-size:18px;line-height:24px;font-weight:600;color:#ffffff;">Knowledge shared. Connections made. Careers strengthened.</p>
     <p style="margin:0 0 6px;">Alberta Chapter · International Society of Certified Employee Benefit Specialists</p>
-    <p style="margin:0;"><a href="mailto:${CONTACT}" style="color:#D2E3F2;">${CONTACT}</a> &nbsp;·&nbsp; <a href="${abs('index.html')}" style="color:#D2E3F2;">Chapter website</a> &nbsp;·&nbsp; <a href="${esc(chapterLinkedIn)}" style="color:#D2E3F2;">LinkedIn</a></p></td></tr>
+    <p style="margin:0;"><span style="color:#D2E3F2;">${esc(CONTACT)}</span> &nbsp;·&nbsp; <a href="${abs('index.html')}" style="color:#D2E3F2;">Chapter website</a> &nbsp;·&nbsp; <a href="${esc(chapterLinkedIn)}" style="color:#D2E3F2;">LinkedIn</a></p></td></tr>
 </table></td></tr></table></body></html>`;
   }
 
