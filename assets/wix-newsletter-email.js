@@ -184,16 +184,19 @@
 
     // Celebrations
     const cards = [
-      ['New CEBS graduates', emailRich(f('cebsGraduates'))],
-      ['New GBA &amp; RPA designees', emailRich(f('gbaRpaDesignees', 'gbaAndRpaDesignees'))],
-      ['Successful exam takers', examColumns(f('examPasses', 'examTakers'))]
+      ['New CEBS graduates', emailRich(f('cebsGraduates')), C.navy],
+      ['New GBA designees', emailRich(f('gbaRpaDesignees')), C.teal],
+      ['New RPA designees', emailRich(f('rpaDesignees')), C.orange]
     ].filter(([, body]) => body);
-    if (f('celebrationsHeading') || cards.length) parts.push(section(`
+    const exams = examColumns(f('examPasses', 'examTakers'));
+    if (f('celebrationsHeading') || cards.length || exams) parts.push(section(`
       ${f('celebrationsPeriod') ? eyebrow(f('celebrationsPeriod')) : ''}
       ${h2(esc(f('celebrationsHeading') || 'Let’s celebrate your progress.'))}
       ${f('celebrationsIntro') ? lead(text(f('celebrationsIntro'))) : ''}
-      ${cards.map(([t, body]) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px;"><tr><td style="border-top:3px solid ${C.teal};padding-top:14px;">
-        <h3 style="margin:0 0 10px;font-family:${SERIF};font-size:22px;line-height:28px;font-weight:600;color:${C.head};">${t}</h3>${body}</td></tr></table>`).join('')}
+      ${cards.length ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px;table-layout:fixed;"><tr>${cards.map(([t, body, colour]) => `<td class="designation-cell" width="${100 / cards.length}%" valign="top" style="padding:0 10px 0 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-top:3px solid ${colour};padding-top:14px;">
+        <h3 style="margin:0 0 10px;font-family:${SERIF};font-size:19px;line-height:24px;font-weight:600;color:${C.head};">${t}</h3>${body}</td></tr></table></td>`).join('')}</tr></table>` : ''}
+      ${exams ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px;"><tr><td style="border-top:3px solid ${C.navy};padding-top:14px;">
+        <h3 style="margin:0 0 10px;font-family:${SERIF};font-size:22px;line-height:28px;font-weight:600;color:${C.head};">Successful exam takers</h3>${exams}</td></tr></table>` : ''}
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${C.sage}" style="background:${C.sage};padding:20px;">
         <h3 style="margin:0 0 10px;font-family:${SANS};font-size:18px;line-height:24px;color:${C.ink};">Have a milestone to share?</h3>
         <p style="${P_STYLE}">Tell us your name, the exam or designation you completed and when you completed it. Include a photo if you’d like one featured, and let us know we have permission to publish your details.</p>
@@ -258,7 +261,7 @@
     return `<!doctype html>
 <html lang="en-CA"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="x-apple-disable-message-reformatting">
 <title>${esc(when ? when + ' Newsletter' : title)} | Alberta Chapter of ISCEBS</title>
-<style>@media (max-width:620px){.email-pad{padding-left:22px!important;padding-right:22px!important}}</style></head>
+<style>@media (max-width:620px){.email-pad{padding-left:22px!important;padding-right:22px!important}.designation-cell{display:block!important;width:100%!important;padding:0 0 12px!important}}</style></head>
 <body style="margin:0;padding:0;background:${C.ivory};">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(preheader)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.ivory}" style="background:${C.ivory};"><tr><td align="center" style="padding:24px 12px;">

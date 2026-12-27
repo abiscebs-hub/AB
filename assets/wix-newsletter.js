@@ -180,9 +180,10 @@
 
     // Celebrations
     const cards = [
-      ['New CEBS graduates', rich(f('cebsGraduates'))],
-      ['New GBA & RPA designees', rich(f('gbaRpaDesignees', 'gbaAndRpaDesignees'))],
-      ['Successful exam takers', examColumns(f('examPasses', 'examTakers')), true]
+      ['New CEBS graduates', rich(f('cebsGraduates')), 'var(--cebs-navy)'],
+      ['New GBA designees', rich(f('gbaRpaDesignees')), 'var(--teal)'],
+      ['New RPA designees', rich(f('rpaDesignees')), 'var(--orange)'],
+      ['Successful exam takers', examColumns(f('examPasses', 'examTakers')), 'var(--cebs-navy)', true]
     ].filter(([, body]) => body);
     if (f('celebrationsHeading') || cards.length) {
       contents.push(['achievements', 'Celebrations']);
@@ -190,7 +191,7 @@
         ${f('celebrationsPeriod') ? `<div class="eyebrow">${esc(f('celebrationsPeriod'))}</div>` : ''}
         <h2>${esc(f('celebrationsHeading') || 'Let’s celebrate your progress.')}</h2>
         ${f('celebrationsIntro') ? `<p class="issue-lead">${text(f('celebrationsIntro'))}</p>` : ''}
-        ${cards.length ? `<div class="achievement-grid">${cards.map(([t, body, fullWidth]) => `<article${fullWidth ? ' style="grid-column:1/-1;"' : ''}><h3>${esc(t)}</h3>${body}</article>`).join('')}</div>` : ''}
+        ${cards.length ? `<div class="achievement-grid">${cards.map(([t, body, colour, fullWidth]) => `<article style="border-top-color:${colour};${fullWidth ? 'grid-column:1/-1;' : ''}"><h3>${esc(t)}</h3>${body}</article>`).join('')}</div>` : ''}
         <div class="issue-callout"><h3>Have a milestone to share?</h3><p>Tell us your name, the exam or designation you completed and when you completed it. Include a photo if you’d like one featured, and let us know we have permission to publish your details.</p><a class="text-link" href="mailto:${CONTACT}?subject=Newsletter%20exam%20achievement">Share your achievement <span aria-hidden="true">↗</span></a></div>
       </section>`);
     }
