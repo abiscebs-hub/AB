@@ -90,6 +90,14 @@
   }
   const text = v => esc(String(v || '').trim()).replace(/\n/g, '<br>');
 
+  // Exam passes are entered in the CMS one name per line, in the desired order.
+  function examColumns(value) {
+    if (!value) return '';
+    if (typeof value === 'object' || /<[a-z][\s\S]*>/i.test(String(value))) return rich(value);
+    const names = String(value).split(/\r?\n/).map(name => name.trim()).filter(Boolean);
+    return names.length ? `<div style="columns:3 180px;column-gap:24px;color:var(--muted);line-height:1.7;">${names.map(name => `<div style="break-inside:avoid;">${esc(name)}</div>`).join('')}</div>` : '';
+  }
+
   // ---------- Data ----------
   async function loadIssues() {
     const id = settings.COLLECTIONS?.newsletterIssues;
@@ -174,7 +182,7 @@
     const cards = [
       ['New CEBS graduates', rich(f('cebsGraduates'))],
       ['New GBA & RPA designees', rich(f('gbaRpaDesignees', 'gbaAndRpaDesignees'))],
-      ['Successful exam takers', rich(f('examPasses', 'examTakers'))]
+      ['Successful exam takers', examColumns(f('examPasses', 'examTakers')), true]
     ].filter(([, body]) => body);
     if (f('celebrationsHeading') || cards.length) {
       contents.push(['achievements', 'Celebrations']);
@@ -182,7 +190,7 @@
         ${f('celebrationsPeriod') ? `<div class="eyebrow">${esc(f('celebrationsPeriod'))}</div>` : ''}
         <h2>${esc(f('celebrationsHeading') || 'Let’s celebrate your progress.')}</h2>
         ${f('celebrationsIntro') ? `<p class="issue-lead">${text(f('celebrationsIntro'))}</p>` : ''}
-        ${cards.length ? `<div class="achievement-grid">${cards.map(([t, body]) => `<article><h3>${esc(t)}</h3>${body}</article>`).join('')}</div>` : ''}
+        ${cards.length ? `<div class="achievement-grid">${cards.map(([t, body, fullWidth]) => `<article${fullWidth ? ' style="grid-column:1/-1;"' : ''}><h3>${esc(t)}</h3>${body}</article>`).join('')}</div>` : ''}
         <div class="issue-callout"><h3>Have a milestone to share?</h3><p>Tell us your name, the exam or designation you completed and when you completed it. Include a photo if you’d like one featured, and let us know we have permission to publish your details.</p><a class="text-link" href="mailto:${CONTACT}?subject=Newsletter%20exam%20achievement">Share your achievement <span aria-hidden="true">↗</span></a></div>
       </section>`);
     }

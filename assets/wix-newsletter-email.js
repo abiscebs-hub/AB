@@ -98,6 +98,16 @@
     return box.innerHTML;
   }
 
+  // Same one-name-per-line CMS field; only the email layout changes.
+  function examColumns(value) {
+    if (!value) return '';
+    if (typeof value === 'object' || /<[a-z][\s\S]*>/i.test(String(value))) return emailRich(value);
+    const names = String(value).split(/\r?\n/).map(name => name.trim()).filter(Boolean);
+    if (!names.length) return '';
+    const rows = Math.ceil(names.length / 3);
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;table-layout:fixed;"><tr>${[0, 1, 2].map(i => `<td width="33%" valign="top" style="padding:0 10px 0 0;font-family:${SANS};font-size:14px;line-height:21px;color:${C.muted};">${names.slice(i * rows, (i + 1) * rows).map(name => `<div style="margin:0 0 3px;">${esc(name)}</div>`).join('')}</td>`).join('')}</tr></table>`;
+  }
+
   function person(issue, prefix) {
     const name = field(issue, prefix + 'Name');
     if (!name) return null;
@@ -176,7 +186,7 @@
     const cards = [
       ['New CEBS graduates', emailRich(f('cebsGraduates'))],
       ['New GBA &amp; RPA designees', emailRich(f('gbaRpaDesignees', 'gbaAndRpaDesignees'))],
-      ['Successful exam takers', emailRich(f('examPasses', 'examTakers'))]
+      ['Successful exam takers', examColumns(f('examPasses', 'examTakers'))]
     ].filter(([, body]) => body);
     if (f('celebrationsHeading') || cards.length) parts.push(section(`
       ${f('celebrationsPeriod') ? eyebrow(f('celebrationsPeriod')) : ''}
